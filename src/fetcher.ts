@@ -2,6 +2,7 @@ import { FetchError, TimeoutError } from './errors.js';
 import { createLogger } from './logger.js';
 import type { Logger } from './logger.js';
 import { paginate } from './paginator.js';
+import { parseEvent } from './parser.js';
 import { resolveTagIdsForSports } from './sports-resolver.js';
 import type {
   ParsedMarket,
@@ -67,13 +68,11 @@ export class SportMarketFetcher {
     return paginate<unknown>(async (offset) => {
       const params = new URLSearchParams({
         tag_id: tagId,
-        closed: this.includeClosed ? 'true' : 'false',
+        active: 'true',
+        closed: 'false',
         limit: String(this.pageSize),
         offset: String(offset),
       });
-      if (this.activeOnly) {
-        params.set('active', 'true');
-      }
 
       const url = `${this.baseUrl}/events?${params.toString()}`;
       const controller = new AbortController();
@@ -106,10 +105,11 @@ export class SportMarketFetcher {
   }
 
   private parseMarketsFromEvent(
-    _rawEvent: unknown,
-    _sport: string,
+    rawEvent: unknown,
+    sport: string,
   ): ParsedMarket[] {
-    throw new Error('Not implemented');
+    if (!rawEvent || typeof rawEvent !== 'object') return [];
+    return parseEvent(rawEvent, sport).markets;
   }
 }
 
