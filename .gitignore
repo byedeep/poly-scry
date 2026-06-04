@@ -23,5 +23,5 @@ Thumbs.db
 
 *.tgz
 .cache/
-
+jsonResponse/
 DOC.md

@@ -1,3 +1,5 @@
+import type { Logger, LogLevel } from './logger.js';
+
 export interface Series {
   id: string;
   ticker: string;
@@ -231,30 +233,10 @@ export interface ParsedMarket {
   categoryMailchimpTag?: string;
 }
 
-export interface RawSport {
-  id: number;
-  sport: string;
-  image: string;
-  resolution: string;
-  ordering: string;
-  tags: string;
-  series: string;
-  createdAt: string;
-}
-
-import type { Logger, LogLevel } from './logger.js';
-
 export type SportInput = string | readonly string[];
-
-export interface RawEventEnvelope {
-  sport: string;
-  seriesId: string;
-  raw: unknown;
-}
 
 export interface SportMarketFetcherOptions {
   baseUrl?: string;
-  cacheTtlMs?: number;
   pageSize?: number;
   activeOnly?: boolean;
   includeClosed?: boolean;

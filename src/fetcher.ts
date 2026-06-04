@@ -1,112 +1,72 @@
 import { FetchError, TimeoutError } from './errors.js';
+import { createLogger } from './logger.js';
+import type { Logger } from './logger.js';
 import { paginate } from './paginator.js';
-import {
-  fetchSports,
-  resolveEventIdsForSports,
-  resolveSeriesIdsForSports,
-} from './sports-resolver.js';
+import { resolveTagIdsForSports } from './sports-resolver.js';
 import type {
-  SportMarketFetcherOptions,
-  ParsedSportEvent,
   ParsedMarket,
-  SportMeta,
-  RawSport,
-  RawEventEnvelope,
   SportInput,
+  SportMarketFetcherOptions,
 } from './types.js';
 
 const DEFAULT_BASE_URL = 'https://gamma-api.polymarket.com';
-const DEFAULT_CACHE_TTL_MS = 3_600_000;
 const DEFAULT_PAGE_SIZE = 100;
 const DEFAULT_TIMEOUT_MS = 10_000;
 
 export class SportMarketFetcher {
   private readonly baseUrl: string;
-  private readonly cacheTtlMs: number;
   private readonly pageSize: number;
   private readonly activeOnly: boolean;
   private readonly includeClosed: boolean;
   private readonly timeoutMs: number;
   private readonly fetchFn: typeof fetch;
-
-  private sportsCache: { data: RawSport[]; expiresAt: number } | null = null;
+  private readonly logger: Logger;
 
   constructor(options: SportMarketFetcherOptions = {}) {
     this.baseUrl = options.baseUrl ?? DEFAULT_BASE_URL;
-    this.cacheTtlMs = options.cacheTtlMs ?? DEFAULT_CACHE_TTL_MS;
     this.pageSize = options.pageSize ?? DEFAULT_PAGE_SIZE;
     this.activeOnly = options.activeOnly ?? true;
     this.includeClosed = options.includeClosed ?? false;
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.fetchFn = options.fetch ?? fetch;
+    this.logger = createLogger({
+      debug: options.debug,
+      level: options.logLevel,
+      logger: options.logger,
+    });
   }
 
-  async getSportEvents(sports: SportInput): Promise<ParsedSportEvent[]> {
-    throw new Error('Not implemented');
-  }
-
-  async getSportMarkets(sports: SportInput): Promise<ParsedMarket[]> {
-    throw new Error('Not implemented');
-  }
-
-  async getEventBySlug(slug: string): Promise<ParsedSportEvent | null> {
-    throw new Error('Not implemented');
-  }
-
-  async listSupportedSports(): Promise<SportMeta[]> {
-    throw new Error('Not implemented');
-  }
-
-  async resolveTagId(sportName: string): Promise<string> {
-    throw new Error('Not implemented');
-  }
-
-  async getEventIdsForSport(sport: SportInput): Promise<number[]> {
-    const catalog = await this.getSportsCatalog();
-    return resolveEventIdsForSports(catalog, sport);
-  }
-
-  async getSeriesIdsForSport(
-    sport: SportInput,
-  ): Promise<Array<{ sport: string; seriesId: string }>> {
-    const catalog = await this.getSportsCatalog();
-    return resolveSeriesIdsForSports(catalog, sport);
-  }
-
-  async getRawEventsForSports(
-    sport: SportInput,
-  ): Promise<RawEventEnvelope[]> {
-    const catalog = await this.getSportsCatalog();
-    const mappings = resolveSeriesIdsForSports(catalog, sport);
+  async getMarketsBySports(sports: SportInput): Promise<ParsedMarket[]> {
+    const mappings = resolveTagIdsForSports(sports);
     if (mappings.length === 0) return [];
 
+    this.logger.debug('getMarketsBySports: resolved tag_ids', {
+      count: mappings.length,
+      mappings,
+    });
+
     const batches = await Promise.all(
-      mappings.map(async ({ sport: sportName, seriesId }) => {
-        const events = await this.fetchEventsForSeries(seriesId);
-        return events.map<RawEventEnvelope>((raw) => ({
-          sport: sportName,
-          seriesId,
-          raw,
-        }));
+      mappings.map(async ({ sport, tagId }) => {
+        const events = await this.fetchEventsForTagId(tagId);
+        return events.flatMap((rawEvent) =>
+          this.parseMarketsFromEvent(rawEvent, sport),
+        );
       }),
     );
 
     return batches.flat();
   }
 
-  private async getSportsCatalog(): Promise<RawSport[]> {
-    if (this.sportsCache && this.sportsCache.expiresAt > Date.now()) {
-      return this.sportsCache.data;
-    }
-    const data = await fetchSports(this.baseUrl, this.fetchFn, this.timeoutMs);
-    this.sportsCache = { data, expiresAt: Date.now() + this.cacheTtlMs };
-    return data;
+  async getMarketsByLeagues(
+    _leagues: string | readonly string[],
+  ): Promise<ParsedMarket[]> {
+    throw new Error('Not implemented');
   }
 
-  private async fetchEventsForSeries(seriesId: string): Promise<unknown[]> {
+  private async fetchEventsForTagId(tagId: string): Promise<unknown[]> {
     return paginate<unknown>(async (offset) => {
       const params = new URLSearchParams({
-        series_id: seriesId,
+        tag_id: tagId,
         closed: this.includeClosed ? 'true' : 'false',
         limit: String(this.pageSize),
         offset: String(offset),
@@ -145,15 +105,12 @@ export class SportMarketFetcher {
     }, this.pageSize);
   }
 
-  private async fetchEventBySlugRaw(_slug: string): Promise<unknown> {
-    throw new Error('Not implemented');
-  }
-
-  private parseEvent(_raw: unknown, _sportName: string): ParsedSportEvent {
-    throw new Error('Not implemented');
-  }
-
-  private parseMarket(_raw: unknown, _event: ParsedSportEvent): ParsedMarket {
+  private parseMarketsFromEvent(
+    _rawEvent: unknown,
+    _sport: string,
+  ): ParsedMarket[] {
     throw new Error('Not implemented');
   }
 }
+
+export { resolveTagIdsForSports };

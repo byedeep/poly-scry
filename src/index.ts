@@ -1,17 +1,10 @@
 export { SportMarketFetcher } from './fetcher.js';
 export {
-  SPORT_LEAGUES,
+  SPORT_TAG_IDS,
   ALL_SPORTS,
   ALL_SPORTS_TOKEN,
   expandSportInput,
-  fetchSports,
-  resolveSportName,
-  resolveEventIdsForSport,
-  resolveEventIdsForSports,
-  resolveSeriesIdsForSports,
-  parseSeriesField,
-  fuzzyMatchSlug,
-  fuzzyMatchLabel,
+  resolveTagIdsForSports,
 } from './sports-resolver.js';
 export { paginate } from './paginator.js';
 export {
@@ -29,8 +22,6 @@ export type {
   MarketStatus,
   ParsedSportEvent,
   ParsedMarket,
-  RawSport,
-  RawEventEnvelope,
   SportInput,
   SportMarketFetcherOptions,
 } from './types.js';
