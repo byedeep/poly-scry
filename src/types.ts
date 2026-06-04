@@ -242,6 +242,16 @@ export interface RawSport {
   createdAt: string;
 }
 
+import type { Logger, LogLevel } from './logger.js';
+
+export type SportInput = string | readonly string[];
+
+export interface RawEventEnvelope {
+  sport: string;
+  seriesId: string;
+  raw: unknown;
+}
+
 export interface SportMarketFetcherOptions {
   baseUrl?: string;
   cacheTtlMs?: number;
@@ -250,4 +260,7 @@ export interface SportMarketFetcherOptions {
   includeClosed?: boolean;
   timeoutMs?: number;
   fetch?: typeof fetch;
+  debug?: boolean;
+  logLevel?: LogLevel;
+  logger?: Logger;
 }
