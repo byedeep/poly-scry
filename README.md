@@ -1,17 +1,17 @@
-# `scry`
+# `poly-scry`
 
 > A TypeScript-first NPM package that fetches, parses, and normalises Polymarket sports events into clean structured data — ready to drop into a trading bot, scanner, or analytics pipeline.
 
-`scry` talks to the public Polymarket Gamma API and handles the usual footguns for you: JSON-serialised `outcomes` / `outcomePrices` / `clobTokenIds` on each child market, duplicated string-vs-number volume/liquidity fields, and sport-to-tag-id resolution.
+`poly-scry` talks to the public Polymarket Gamma API and handles the usual footguns for you: JSON-serialised `outcomes` / `outcomePrices` / `clobTokenIds` on each child market, duplicated string-vs-number volume/liquidity fields, and sport-to-tag-id resolution.
 
 ---
 
 ## Install
 
 ```bash
-npm install scry
+npm i poly-scry
 # or
-pnpm add scry
+pnpm add poly-scry
 ```
 
 No API key required — the Gamma API is public.
@@ -21,7 +21,7 @@ No API key required — the Gamma API is public.
 ## Quick Start
 
 ```ts
-import { SportMarketFetcher } from 'scry';
+import { SportMarketFetcher } from 'poly-scry';
 
 const fetcher = new SportMarketFetcher();
 
@@ -46,7 +46,7 @@ for (const m of markets) {
 ### Fetch a single sport
 
 ```ts
-import { SportMarketFetcher } from 'scry';
+import { SportMarketFetcher } from 'poly-scry';
 
 const fetcher = new SportMarketFetcher();
 const nba = await fetcher.getMarketsBySports('basketball');
@@ -55,7 +55,7 @@ const nba = await fetcher.getMarketsBySports('basketball');
 ### Fan out across multiple sports
 
 ```ts
-import { SportMarketFetcher } from 'scry';
+import { SportMarketFetcher } from 'poly-scry';
 
 const fetcher = new SportMarketFetcher();
 const markets = await fetcher.getMarketsBySports(['tennis', 'cricket', 'mma']);
@@ -64,7 +64,7 @@ const markets = await fetcher.getMarketsBySports(['tennis', 'cricket', 'mma']);
 ### Fetch every supported sport
 
 ```ts
-import { SportMarketFetcher } from 'scry';
+import { SportMarketFetcher } from 'poly-scry';
 
 const fetcher = new SportMarketFetcher();
 const all = await fetcher.getMarketsBySports('all'); // or '*'
@@ -73,7 +73,7 @@ const all = await fetcher.getMarketsBySports('all'); // or '*'
 ### Filter for trade-ready markets
 
 ```ts
-import { SportMarketFetcher } from 'scry';
+import { SportMarketFetcher } from 'poly-scry';
 
 const fetcher = new SportMarketFetcher();
 const markets = await fetcher.getMarketsBySports('soccer');
@@ -90,7 +90,7 @@ for (const m of tradeable) {
 ### Handle `UnknownSportError`
 
 ```ts
-import { SportMarketFetcher, UnknownSportError } from 'scry';
+import { SportMarketFetcher, UnknownSportError } from 'poly-scry';
 
 const fetcher = new SportMarketFetcher();
 try {
@@ -106,7 +106,7 @@ try {
 ### Pass a custom `fetch` (proxy, retries, etc.)
 
 ```ts
-import { SportMarketFetcher } from 'scry';
+import { SportMarketFetcher } from 'poly-scry';
 
 const fetcher = new SportMarketFetcher({
   baseUrl: 'https://gamma-api.polymarket.com',
@@ -189,7 +189,7 @@ interface ParsedMarket {
   question: string;
   slug: string;
 
-  // injected by scry
+  // injected by poly-scry
   sport: string;
   eventId: string;
   eventTitle: string;
@@ -236,7 +236,7 @@ import {
   FetchError,
   ParseError,
   TimeoutError,
-} from 'scry';
+} from 'poly-scry';
 ```
 
 ---
