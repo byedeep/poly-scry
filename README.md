@@ -158,17 +158,24 @@ Throws `UnknownSportError` if any input has no entry in `SPORT_TAG_IDS`.
 
 ### Supported sports
 
-| Sport key | Tag ID |
+| Sport key | Tag ID(s) |
 |---|---|
+| `all` | `1` |
 | `soccer` | `100350` |
 | `esports` | `64` |
 | `cricket` | `517` |
-| `basketball` | `28` |
-| `hockey` | `100088` |
+| `basketball` | `28`, `745`, `100254`, `102669` |
+| `hockey` | `100088`, `899` |
 | `tennis` | `864` |
 | `rugby` | `102193` |
+| `motorsport` | `435` |
+| `chess` | `256` |
+| `american-football` | `450`, `100351` |
+| `baseball` | `100381`, `678`, `10063` |
+| `lacrosse` | `102393` |
+| `mma` | `683`, `104084` |
 
-Use the exported `SPORT_TAG_IDS` map, `ALL_SPORTS` list, or `ALL_SPORTS_TOKEN = 'all'` for programmatic access.
+Use `'all'` or `'*'` to fetch every sport with a single `tag_id=1` API call.
 
 ### `fetcher.getMarketsByLeagues(leagues)`
 

@@ -68,8 +68,8 @@ export class SportMarketFetcher {
     return paginate<unknown>(async (offset) => {
       const params = new URLSearchParams({
         tag_id: tagId,
-        active: 'true',
-        closed: 'false',
+        active: String(this.activeOnly),
+        closed: String(this.includeClosed),
         limit: String(this.pageSize),
         offset: String(offset),
       });
