@@ -273,9 +273,28 @@ describe('SportMarketFetcher', () => {
   });
 
   describe('getMarketsByLeagues', () => {
-    it('throws "Not implemented"', async () => {
+    it('returns markets for a known league', async () => {
+      const mockFetch = makeMockFetch([fixture]);
+      const fetcher = new SportMarketFetcher({ fetch: mockFetch });
+
+      const markets = await fetcher.getMarketsByLeagues('nba');
+
+      expect(markets.length).toBeGreaterThan(0);
+      for (const m of markets) {
+        expect(m.id).toBeTruthy();
+        expect(m.sport).toBe('nba');
+      }
+    });
+
+    it('returns empty array for empty input', async () => {
       const fetcher = new SportMarketFetcher();
-      await expect(fetcher.getMarketsByLeagues('nba')).rejects.toThrow('Not implemented');
+      const markets = await fetcher.getMarketsByLeagues([]);
+      expect(markets).toEqual([]);
+    });
+
+    it('throws for unknown league', async () => {
+      const fetcher = new SportMarketFetcher();
+      await expect(fetcher.getMarketsByLeagues('fakeligue')).rejects.toThrow(UnknownSportError);
     });
   });
 });

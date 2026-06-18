@@ -235,6 +235,8 @@ export interface ParsedMarket {
 
 export type SportInput = string | readonly string[];
 
+export type LeagueInput = string | readonly string[];
+
 export interface SportMarketFetcherOptions {
   baseUrl?: string;
   pageSize?: number;

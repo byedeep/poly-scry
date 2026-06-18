@@ -4,7 +4,9 @@ import type { Logger } from './logger.js';
 import { paginate } from './paginator.js';
 import { parseEvent } from './parser.js';
 import { resolveTagIdsForSports } from './sports-resolver.js';
+import { resolveTagIdsForLeagues } from './league-resolver.js';
 import type {
+  LeagueInput,
   ParsedMarket,
   SportInput,
   SportMarketFetcherOptions,
@@ -58,10 +60,25 @@ export class SportMarketFetcher {
     return batches.flat();
   }
 
-  async getMarketsByLeagues(
-    _leagues: string | readonly string[],
-  ): Promise<ParsedMarket[]> {
-    throw new Error('Not implemented');
+  async getMarketsByLeagues(leagues: LeagueInput): Promise<ParsedMarket[]> {
+    const mappings = resolveTagIdsForLeagues(leagues);
+    if (mappings.length === 0) return [];
+
+    this.logger.debug('getMarketsByLeagues: resolved tag_ids', {
+      count: mappings.length,
+      mappings,
+    });
+
+    const batches = await Promise.all(
+      mappings.map(async ({ league, tagId }) => {
+        const events = await this.fetchEventsForTagId(tagId);
+        return events.flatMap((rawEvent) =>
+          this.parseMarketsFromEvent(rawEvent, league),
+        );
+      }),
+    );
+
+    return batches.flat();
   }
 
   private async fetchEventsForTagId(tagId: string): Promise<unknown[]> {

@@ -6,6 +6,13 @@ export {
   expandSportInput,
   resolveTagIdsForSports,
 } from './sports-resolver.js';
+export {
+  LEAGUE_TAG_IDS,
+  ALL_LEAGUES,
+  ALL_LEAGUES_TOKEN,
+  expandLeagueInput,
+  resolveTagIdsForLeagues,
+} from './league-resolver.js';
 export { paginate } from './paginator.js';
 export {
   PolymarketSportsError,
@@ -23,6 +30,7 @@ export type {
   ParsedSportEvent,
   ParsedMarket,
   SportInput,
+  LeagueInput,
   SportMarketFetcherOptions,
 } from './types.js';
 export type {
