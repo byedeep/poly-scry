@@ -143,6 +143,23 @@ A full end-to-end walkthrough lives at [`examples/basic-usage.ts`](./examples/ba
 npx tsx examples/basic-usage.ts
 ```
 
+### Recipe: enrich tennis markets with live match state
+
+A market object can't tell you whether the match it prices is on serve, in a
+tiebreak, or already decided on court. [`examples/tennis-live-enrichment.ts`](./examples/tennis-live-enrichment.ts)
+pairs each tennis market (Gamma tag `864`, via the sports resolver) with the
+live score/server/status of its match from the
+[Live Tennis API](https://livetennisapi.com) (contributed by that API's team —
+vendor-authored, disclosed in the file). It degrades to markets-only when no
+key is set; the free keyed tier (30 req/min, 100 req/day — fine for testing or
+~15-minute checks, not continuous polling) is at
+[livetennisapi.com/subscribe/free](https://livetennisapi.com/subscribe/free).
+
+```bash
+export LIVETENNIS_API_KEY=...   # optional
+npx tsx examples/tennis-live-enrichment.ts
+```
+
 ---
 
 ## API
@@ -455,6 +472,7 @@ src/
   types.ts                # TypeScript interfaces
 examples/
   basic-usage.ts          # end-to-end walkthrough
+  tennis-live-enrichment.ts  # tennis markets + live match state
 tests/
   parser.test.ts
   resolver.test.ts
